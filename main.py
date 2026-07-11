@@ -25,3 +25,13 @@ def delete_task(task_id: int):
         "message": "Task deleted successfully",
         "task": deleted_task
     }
+@app.put("/tasks/{task_id}")
+def update_task(task_id: int, title: str):
+    if task_id < 0 or task_id >= len(tasks):
+        return {"error": "Task not found"}
+
+    tasks[task_id] = title
+    return {
+        "message": "Task updated successfully",
+        "task": title
+    }
