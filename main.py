@@ -1,37 +1,26 @@
 from fastapi import FastAPI
-tasks=[]
+from database import engine, SessionLocal
+from models import Base, Task
+
+Base.metadata.create_all(bind=engine)
+
 app = FastAPI()
 
 @app.get("/")
 def home():
-    return {"message": "Hello, World!"}
+    return {"message": "Database Connected"}
 
 @app.post("/tasks")
 def create_task(title: str):
-    tasks.append(title)
-    return {"message": "Task created successfully","task": title}
+    db = SessionLocal()
 
-@app.get("/tasks")
-def get_tasks():
-    return {"tasks": tasks}
-@app.delete("/tasks/{task_id}")
-def delete_task(task_id: int):
-    if task_id < 0 or task_id >= len(tasks):
-        return {"error": "Task not found"}
+    new_task = Task(title=title)
 
-    deleted_task = tasks.pop(task_id)
+    db.add(new_task)
+    db.commit()
+    db.refresh(new_task)
 
     return {
-        "message": "Task deleted successfully",
-        "task": deleted_task
-    }
-@app.put("/tasks/{task_id}")
-def update_task(task_id: int, title: str):
-    if task_id < 0 or task_id >= len(tasks):
-        return {"error": "Task not found"}
-
-    tasks[task_id] = title
-    return {
-        "message": "Task updated successfully",
-        "task": title
+        "id": new_task.id,
+        "title": new_task.title
     }
